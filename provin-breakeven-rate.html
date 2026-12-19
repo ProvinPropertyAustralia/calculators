@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provin Break-even Rate Calculator</title>
+<meta name="claude:search" content="A break-even interest rate calculator for an investment property. You type in weekly rent, empty weeks, yearly costs, loan size and your interest rate, and it shows the rate where the rent covers all the interest, how far above or below it you are, and what you top up each year and week. Navy and green money-tool look with a live result card, a cash-flow line chart and the working shown step by step. Also called a rental cash flow or property break-even calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: plain, calm money tool, Provin's own brand.
+   IDEA: every property has one interest rate where the rent pays for itself. Find yours.
+   PICTURE: the big break-even rate plus a line of cash left each year as rates climb, crossing zero at break-even.
+   COLOUR and TYPE: Provin navy #2F3A45, green #7DC43B, action blue #0068B0; Manrope + Inter.
+   LAYOUT: navy brand bar, questions in one column left, sticky live result right, then method, booking band, footer. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#161C22);--band:light-dark(#F4F6F8,#1B2229);--card:light-dark(#FFFFFF,#1E262E);
+  --ink:light-dark(#2F3A45,#E8EDF1);--muted:light-dark(#5B6772,#9AA6B1);--line:light-dark(#E3E7EB,#2E3842);
+  --navy:#2F3A45;--head:light-dark(#2F3A45,#0F1419);--green:#7DC43B;--green-ink:light-dark(#4E8A1C,#9BD964);
+  --blue:light-dark(#0068B0,#2B7FC0);--blue-h:light-dark(#00568F,#3A8FD0);--chip:light-dark(#EEF7E5,#24331A);
+  --bad:light-dark(#B42318,#F59A8F);--bad-bg:light-dark(#FDECEA,#3A2020);--warn:light-dark(#B4541A,#F0A877);
+  --shadow:0 1px 2px rgba(47,58,69,.05),0 10px 28px rgba(47,58,69,.08);
+  --fd:"Manrope",ui-sans-serif,system-ui,sans-serif;--fb:"Inter",ui-sans-serif,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+h1,h2,h3{font-family:var(--fd);margin:0;text-wrap:balance}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:var(--head);color:#fff;padding:14px max(5vw,16px)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:14px;text-decoration:none}
+.logo img{display:block;height:56px;width:auto}
+@media(max-width:600px){.logo img{height:48px}}
+.logo small{font:500 13px/1.3 var(--fb);color:#CFD6DC;padding-left:14px;border-left:1px solid rgba(255,255,255,.25)}
+@media(max-width:480px){.logo small{display:none}}
+.top a.ph{color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.hero{background:var(--head);color:#fff;padding-top:8px}
+.hero h1{font-size:clamp(32px,5vw,48px);line-height:1.05;max-width:16ch}
+.hero p{color:#CFD6DC;max-width:62ch;margin:14px 0 0;font-size:17px}
+.hero .src{font-size:13px;color:#9AA6B1;margin-top:10px}
+.main{background:var(--band)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:14px}
+.q h2{font-size:18px;display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.q h2 span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--chip);color:var(--green-ink);display:grid;place-items:center;font-size:14px}
+.q .hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+.q .note{font-size:14px;color:var(--muted);margin:12px 0 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.f label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px;padding:0 12px}
+.inp:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.inp span{color:var(--muted);white-space:nowrap}
+.inp input{border:0;background:transparent;color:var(--ink);font:600 16px var(--fb);width:100%;padding:10px 6px;outline:0}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0}
+.ex label{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
+.ex input[type=checkbox]{width:20px;height:20px;accent-color:var(--green-ink);flex:none}
+.ex .inp{min-height:42px}
+.ex.off .inp{opacity:.45}
+.tot{display:flex;justify-content:space-between;gap:12px;margin:8px 0 0;padding-top:12px;border-top:2px solid var(--line);font-weight:600}
+.tot strong{font:700 18px var(--fd);font-variant-numeric:tabular-nums}
+.res{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.res .hd{padding:22px 24px 6px}
+.res .lab{font-size:15px;color:var(--muted);font-weight:600}
+.big{font:800 clamp(40px,6vw,60px)/1.05 var(--fd);margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.big.ok{color:var(--green-ink)}.big.gap{color:var(--bad)}
+.say{margin:0 0 4px;font-size:16px}
+.meter{margin:14px 24px 4px;height:14px;border-radius:8px;background:var(--bad-bg);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--green);border-radius:8px;transition:width .5s}
+.mlab{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);padding:4px 24px 0}
+.fig{position:relative;height:260px;margin:14px 10px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:2px 24px 0}
+.key b{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);margin-top:16px}
+.stats div{padding:14px 24px;border-bottom:1px solid var(--line)}
+.stats div:nth-child(odd){border-right:1px solid var(--line)}
+.stats small{display:block;color:var(--muted);font-size:13px}
+.stats strong{font:700 20px var(--fd);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats .neg{color:var(--bad)}.stats .pos{color:var(--green-ink)}
+.sums{margin:18px 24px 0;padding:14px 16px;border-radius:12px;background:var(--band);font-size:15px;font-variant-numeric:tabular-nums}
+.sums h3{font-size:15px;margin-bottom:4px}
+.sums p{margin:4px 0}
+.sums p:empty{display:none}
+.prop{margin:18px 0 0;padding:16px 24px;background:var(--chip);font-size:15px}
+.prop:empty{display:none}
+.prop strong{color:var(--green-ink)}
+.acts{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:16px 24px 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;background:var(--blue);color:#fff;font:700 16px var(--fd);text-decoration:none;border:0;cursor:pointer}
+.btn:hover{background:var(--blue-h)}.btn:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.ghost{background:transparent;color:var(--muted);border:0;font:600 14px var(--fb);cursor:pointer;text-decoration:underline;min-height:44px;padding:0}
+.ghost:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.how{background:var(--bg)}
+.how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.how h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.how ul{padding-left:20px;margin:0}.how li{margin:6px 0;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tr.now td{font-weight:700;background:var(--band)}
+td.neg{color:var(--bad)}td.pos{color:var(--green-ink)}
+.book{background:var(--navy);color:#fff}
+.book .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.book h2{font-size:clamp(26px,3.4vw,38px);line-height:1.1;max-width:20ch}
+.book p{color:#CFD6DC;margin:10px 0 0;max-width:55ch}
+.book .btn{background:var(--green);color:var(--navy)}.book .btn:hover{background:#8fd14d}
+.book small{display:block;color:#9AA6B1;margin-top:8px;font-size:13px}
+footer{background:#1F272F;color:#9AA6B1;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#CFD6DC}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.ex{grid-template-columns:minmax(0,1fr) 120px}.stats div{padding:12px 16px}.res .hd,.prop,.acts{padding-inline:16px}.meter,.sums{margin-inline:16px}.mlab,.key{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="https://provin.com.au"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARgAAAB4CAMAAAAe0x1QAAABgFBMVEUYb5sdcY8fW3EacZQfh5eIoVYhkaATZpyXlpuLrTlzoDVwq04PKGltrVEfhZZ0nFne3d4uNDZzdFtyqU99+wO7u8InhpKJuziFrkvw8PB1dZjZ2dXg3+AqczJjCWOSxTh9wUqEuzmKs0t/f/9Vqqqa0VFeaDR8sDqZZaOZzDOKwC7//7Q/vz8aisJ/Pz9+sjp9uT+qVVWZzGb/AP//qv///38AAAD7+/sWh6mLxC4Sea2IuEf///9vtUgZkah6ujoMZ6uPw0uCvTF/vz9+fn4Afn6qqlWFplSFrU/i4uMAVar//wAAqqrs7OxVqlXW1tfb29x//3+Hs0wA//+EqFDn5+eoqKvGxsiEq0+9vb0A/wDh4eKMujGGskx5mFIAAP9/fwCLujYbk516o0+q/1WGsU6ErUy6ubvu7u4MXqaW0TFnZ2mGpFUbipwZaIx8pFGJuTre3uAAf/+IskwWaZYkhJFVVVV9fz3Nzc8XdaV0i1B2pkwGVlYWZ5Achpsye3t3katsAAAAgHRSTlOfIhNenxnn1hIgEKIF3WsYhQUJaQIkK7LM2QkbagQD2//QTAID/wZhCAVeAwT/BI/UAwUBAwIA/P7+/foC/v7+/v79BAICAy6MkAMBA9ADUW8C0QFRrw4wbgkBdlixFAECbP0vA5apJOX7/ggZ7y0RknACcG1MBARK0A9MBE7RCwnrq4UAABi7SURBVHhe7V2JX9tWtrbNTmgolGxN23SfmTdvXw4GCSfCkrzbeMPG1DYTAmSaEBpIyJ786+93zl10ryRjAeG9dOj5tQHbkix9+s53lnuviMEF2wLA7AV/xYVY7EKOKq3Tge/v3MlA9WK/5gLsYoHpFH74bWnp179B+gJO/WLtYoGp/vnGr38AEzQX/vbr0h/ABKzaGVtC+8OVfObCb38AE2JVyKz+AUyowjDCXGpXcuqOH5qFzhTD5VIDcxJhLjEwDsTHR+ecvgrPQmeKKcwlBqZeTyRTqRjEVWBESLrMwDhwNZVMpa6CojN2J8P5cpkZszWeSiZTqREoSs4ohLm0GlOEq6lUKpVMJROSMyLpvdQa48AoelIqmXr/oV5nnFEJs7R0OavrIsQRFkJmlDvTAq+SuF1OYIgwKDH4zyjkg4S5nEWkg4RBTBAaFOA8wJZOmMsJTBFGmRuxf98nAgpzOYEhwii2Hwdnq8D6MNIuo8Zwwkjbj0NdD0mXMyr5CZMaBWehIMpqYb9cvmY4T+48ew4/BghzCYFh5aNi43P1sh6S0H6BBxc71nEBdr7hEySMhsxzKAYJEw6MaZobG6ZiG+vmBVyg3/ALNyJ80fmAqSfGdcIk6mWvD6NoTETGmKZ9wdhwSIYjcypg6nnKa6UV4bmOy1X4EEKYMMaY0PqqUllbW8sJW6u01gHAHH7O5zATZiq53Ob6cGROBYzfsN+gJTEfIERhQsXXhOZi0EprewAIzwWZbW6U6FtfDkXmFMA4EI/F5upeA7MII6J6ZDYaqjBLS/8UDNfhwCwuLuYmh57z2c371g0Y4rSnAeb41b8kY0qbTvQbhO1/6H8NvqSX7DTARLmbZ7V1aAmWrg2DPzowRRhJJpPJEdnafUvlo+JKo1BMw5FeDfBwHZjtYEKOneOtZrPZzDWbjOKc5xfkTSZUxHfkPhowfeftq2RyOZl8JzjzlvoNCjDXwUnD30KBCUQlCcyauP17axKb1gUhY14EY4rwDAmTTC4/YT0X1m/QCONAAfzlwIAETwKzyTMZAJjnJFosPbqg0ORpzPqw6BfVlZx6YpkBkxyPE2ewfNSSu+sIWDXMl0JqJQ8YwWnbBBmp1mDjrDpyopnmOgXDUmvoHK+owBQhllwmaJaTsYQTQpj3QP3eshixViykJAgCgynM5EOmAaVhCnAOa609rcwNP35EYN7Ck2UUGGY4TsKqAUmZZOoq6/cWytM3/DITiTGIDHzOxfHa8DM/m3EPGu6qEYHJI2EELskYFKl8VDXmvcMHCLZg6o4PmajArJsinFaCvhS4FhSnM6BDmha+n/pJNGDy8G6ZORJZDBwijBqTRmSC4wYEOCowJkxyxmCa8d9UZDKxoWvxCilTaqd6kfaGuYEWCPb0tknvsxpSIGNu0AvCSfzgFWY0YJy5V0kFmSeQryfeixY42X6CEwYA0vCLTpnowBxzkdHTDN8N5mA9mpx8xK7If//PQCSUfpib/JJ5NEA0YDBUK7jEwHFgBHERA0qoMMrAtT+bCen5hokvGs9lcmCuV7DI3Hx6jCdayZVKt5otOmcTYO72JmWED0vNzRaHhpWlaC0dKNO8xt6v4Db4czN3G49Ce6ytbW5u4KsWHbLUXGM1SRTG1J0EEUb4UhyK9a+JMFJ7x6+rwEAaVAEOGz4JBcaEOQ+YOU6eSRNavOCkKG7C5KaSJi8uNisElpLW7mkkksnL53AbnjJfJUbKc6iYcE2padcwv4wCDBYDfsJgv0Hicp8NQZYfiMKssDX13cmjBAOAERrzFZiCPNe8PB5vuQmVW/6yvLmOlyL3WPxcdSYb1vn22GzYZL9T9iRfrXlfQYb7RwDGqWOolnxZfgd5LB/Z0KNQGHCgA0D/o1U1AY7qSmpUkvd5/bbEoYXysiZfljinFhdvoZOZ8FJ8pOa1ptjjc1QjHRheOq3JEopbBcwIwFCo9oCZeFvH4Woy0XXAkdkOfLFzIIt5F74/cVxpAGPEVePN5QWCvNpFeldskWtNwvw1idKGaSuUUWtnSaQ9jDs6MDw70DyTEkw7AjB5eIKwSGRGoOhAjBRGYIOjbGV4s2J99rqzxTmjCnBExtimzb2kiTdXVE50ps1c7lZTqQJf8q9Z5xeFn3mUKVGQYYFeXD3bggNDzvaDV1MuLuZa6/a69NJKBFc6BKa8HJzxD05eEIYBg0P5Dtjw2crKypVvysKb0l5tEA0Y00t8KzowmyIzMR9xHNYolTHN21JAsCdnzoh77yWI0iVf9hVgSHxt2BC+09xjMAqNyw0HhuV2EhckDJWP0lIYkopImJWVlW+vyNZL4X+mRGg6CZicGCcAkG6i3dzF0h7Ly0zYEKLg1VLSt9g+QizkBqZArnSsyq0PmCb/htuiJmkOBaYvQjUnzKt4XSMMVgWMMFcQmJVvv5DIbIGYt3kSMLIfAxUZMVumcnMX9+C27O3zTSoyHpumiDl7iMyxoAxLedCTuAzxUM9dyQfMI7G1yRWtNBSYPMvtJGNGsBpQCcNqyjJsEy4rKytvwOXuLWqDE/OYUm7z6dPNzZzSwqNOtZQDpIKQC8H0Pa9jK10FI7yklNxLSO9DClTyoDyPEaB+KWEUcjwMGKceV2BZTi7H4W3foQkxUnzfO32owpVvBTLbUPYJ8EmMCVhJ5LcigEh2yJZtSUltTZNTggCUIsS73XIXFqcGAfNnCcw10fcYEq5FqBaeRArDqgGJzFUoVj3C3F35bBq80PTbgIVcetBR7HM+SiCvAZnATOYwHomUhJdkxaOMQILHNpbZmL7MN8iYvWjAYBtGdaTleP+wnniv4TIer/fLXGFWVlbu3rWuTIvQ1HF/uPHrya6kWXNtXYwr6SkH1ws1oRfx2mM//Bd4KlNCgKX08lxYAkOv5aeLmAMxRYrImDzENGBiQcKMX4XiFhwIP1q5i8h4Atx5fCd01qbHmGazWSqVms3c05fqSKQE5qmiMbyPpdbeMk8pUbXpZYAYsSWBNnhrYQBjTguMHqpRYfpOgDDX630XvlCBuWt5oQlrgzsntTZVvQBzQw6DKYWMJ75qTPEncCXWr5Qqw+I3C2MCST8wQsxPCUz/MPHKR5g8H11SFcbpdA4wuWN2F231C3jBT7wKU0djiljK6+HOX9pgqZq/sRYKjKqzIa6kCdFiC24Lz2iZLEUc4EoP56UrRdKYPDxTcVlejkO+DqzfIGLS/nVwXvgIc/fu6uq0DE1CiHWTrqQxRo02gh5e3ROS3yniyxXZ66gjTZjvSbEe5Eoyj4kEjC9UL7OOJg1HesCMQrHTmfUR5u7dpe+80LQVtuhaBSa04RbKGNESVsa3TfMrpt/CXf4qePVwUpQIcgh/ADAPTweMT3mJMA7ENGCQMC6rBhRPImR61ULQg6R5wAwYyggFRiS2XubrJXiiPDJNoRwVk1UIIQWEnuCdDhhHD9VEGL0aoJngOProEYZJDCHz24mzhbyx6+jAeDt5YckrCeScF6V8YtKL/S1fwNfD9emAOdRDNRKmeKj0G8iea9WA0F7S36Wjk+ZqSmAefhPZlZSuw54YXpHHUbES43aMOlQ+CmC4fJ8DGF+oXk7GzCBh3tt1rAY8T/IYs3ryZE0PGOHfAXXm2ZzedOKxDMthNvAh+lhKn1dShlWUHmG0bp6S4J2KMU5iQgtJWA1ggaBJ73Mo2h1ZPuqMWV1ampKhKWCy9hsMDE9aNGDMSdGY4g0U0WdYg796+iVVhgijzBCQkHGNEWp0CvH1h+rkqw++fkMymRpP9EGpBnzArC6tTg0I1opmnoox6kSOXKVSeSq6DFr72yuq0NQJAn5gRK0UHRjHSdwLEAYH9n3lo7PV6SnSq7rS6urq0o35QaHJY4wo+QOuJBspajhfh71Ah5ba+upGXi6zuLg4qXw0AJhTuFIgVL+K9x1IaLgk2boBVWF8wKwODk3eTJUBc+5CwjXZOthqM5icJTDVUBlL0LikN3m81magH3NrJrzt4EAoYUKSO9AJI8UXCYMyM2jhiezdPxwITChjaGxtL6ewho+3aWaa63xo5SEOHyjZk1pU2LDBtpKsNWGPvVOyw4EJEAbLx76cOsQMxwbUasAvMSgyA0OTCZXNtbVKpcVFNMTWW3utVqsVmEJErtFay+WazdxXFdw/OGXPBBqWfVkRLU4RrjfwkNfEQb/EV63WNe/bJ9k7rXBg/KGaQlJINXAIHVtTGB9jlhCZKdnq/GjmExTtCQESAv8vp7RQxvhDNSZ3Tv3tRKAa4GMDoXkMeRLagNC0jpMzzBPWD4SU3EpEFssQBk3XHbC37+2Qqp7sh1BgAlU1b1D5y8dDOTYQrJVIZBgwN+YXxFjT78hCGDNT9+V2jDBf64RJ0mDSts+TlMxXAvPrbx/fmS7eQoAJKG8yFtKgGv+x7k/uAuorRq+n4KRC+9O0IDBO3xeqQ/sNOFPIBqURo3cdVFfCyCSGmn4/FgQGCaNnvSH9BorVvmpAYwxPY8SU+YjrlT4hCwCTh3f37unAxCF/6KsGsDlTDxJGlxjpSv8QS/+cuYllDRjWoHrizdkkGwHna6XV62/g6Yz5R1h3nYeRe2hKBTnCCKMjMwJFMY4/MI1RGBPW9nXdtDD3olf8nd58rjTjJCZ8uLwCR58XTnYdPsD8ZysDo7WSx0RaXtz51OTZB0weYkQYjzGsGvATJvUcPvjrx8HhOlRjeo1Gu93OorUbjwEGtm4+qtlREwcdGKcfZ7h4wLxK9PP9uLKQgAyBMX0dh5AicnBUcqFhGJYww6i1vxm2GO/85p7iscI6MJIwHjDPMLnzE4bSGBTfExPfk6ISAcPNshCjbu//IA18NIvcjGIaMHkQhPGQSQT7DWijUNcG2oYkeIE8pgwZwzCsbuPNm0Z7BxGyageF8FHLj2Xz2W7NyEZMNjVgnDlSXtWXnqHCPPOFJGzGJDDz1frgp9IYDkyWXfR2DZHZHbq66jxWgJ5hGdZZgBGhWgUm3s/3304EgcFEBsrBTEYOuHlFZGhJUGWMyb4Yc90XU9Ajr9pWZKZjeyG8Y9t2WIHe2Qq8XbDD5LVg2wQMfuPpGdPnoVoFJoajsjgLT+/2osXrDvxzQH8FMMNKAgEMy3D+AlnUmTakC265agMUvOhdSC8QUaovREAppN3qFoBN21TFvDacl55mm/AfYD+gDdnBXJeA2Um77oMClNEkAatu2Z9KKa7kKa8XlmhCzEQYMLR8oFP+We+FDwImkKXowLgFlGKLw0SRezYzRp053LM3lhnDqSQKBjgrH+YPHr+mX5ghxXqZzEFf39IG6G2PzQJ8Q8BEdEcPGC9Ue8DwfgPOCg+QBkfbwPYlM9KToroSY0wVttlJF2azu90rPZjP1gwjC2Ww4XW7i25W67ZfEzI2ZHZ2u7s92N5BZeo2RDArwzzfNNvDLW0YYxv2soZhZL/o7tJxstlsNzO7u7vbbfOlDza0uzvdtp4ueMDohGFh6UnfqR8jYZQp88JS+46DMqML8ABXGsKYsgAGGpZhGa8f19CzdiBtQ6NmUb5jWFaNZsq+gAa+nG0bFgUzI8s4U4ZMjeVFhmW8gSqkoY0vehk6WBadlXawLKv9Gn8YYunDi5v4nl63SGDUUC0oE4O80hf3ywxfi6NOAjmrK6ULDTz5BpAkGxyMNhyQ9hjGbpbuttGGMo9nxi7hQv8TMjaM4ataFrlmGA0o81SpcZOQbQhgcI+21DRyVkqpfGmUBEYN1QKYJ/23jjLnISDA9NTRtBaaokYlm0elwkKnU3DT0MVL3ObAGJZR292tNQDa+PZOjyI6/tqAMtsTmdLIfE9eZmTALRTGcIPsNwCPssiZsU6abYgH63Zrmcz3bcqWGo1GYxvG6Pd5jHUu7ISEcQGMFqo5MjE4VJaeBCNT6v0HXDqr9qs0XJTMN+BKAhju5nTOu5CmEzasWgad45idfhfghevCa3YpBSbbiAYaRbMuVF38zepCIT0FjxgpDmCWHayBSyddgH9l9GKitstwdqHAvjPjm4DAgdFDNWcMn0GlrLDwGXOmTnVahqbI4suB2e31er2DDKa+lpERN7n2GrZcl0QCeVRAwh+wFw0Yg8fsAsdcO12dJcfpAb1pNNLTrjtWRgZIlGs9gGoVwE3Tfjuu67oF5j5WF8rck2760x8OjF95UXxjrN+gLj0JIEOr0LdAzto8JTCyWsIbuw02CgVd9AHe1i1AeaixqGMXBB5wQNtUEa40E6EGqTYBhCZ+pxyyzf9aT0EASuwtHN9kOxQY13zSK9ZEOn3WhlGNdzRPwiWZ2o87DgqfQObUwMj6eqcHVU958KILzHtkqmrXDMO6OSMv0BNOq818ykD9aDQaGJ6NMSZYVpsOhofjyBIwLxhl2jBG3+KXXgFMGGFe2XVPYdCCyS9NwsMHF8igrWuMEJmQUQIuoUbtZq1Wq3VxKjCFFlYo0EXbLIaLrG+ByYLNvIa/LfNE9qFqGQEMD8NMS6wdrnedecS5ZrP+R7BQIFfKQ+LvAcKMwIx/xnyIUZrnIeMBgxkeDl2zx6QMFt/5459prrSLDuMDhlDa4RdWZZFrDETNg+CdAIxkTDgwXMAyDNJM4AwJmMOvJ+75kZmgFVvaxPBQYPbZU58fsHTmlIyxsjCNNY6bZhVjGDAeYwgYG4QOKcC0OWNmt7cz+F9mO5OZNYXGCFfSGMMJlEWYrZqsw6QhMBiq/bhggyoCYZL74qnPaULmbMBI04Dh5XBXFENfYg5cgwWVMS86IjMkjSHNFsYP5jGGRSXBDRJdw+hhrh2QXtIYaoD/3YfMRLz+FhJDCYMywx8uT4leZGD0ItJ3LZwkW4wjrwuYhtkFzEqsLPyFA0OayqNShkUiqw3TVaqby2kss3hU0sR3RzTN+MeUEfeCbdUYEiYWRhicozkcmFQqNf4BIxOe5JVvfRoje75DaiUPGFVvuQy8oeDN85gMTwIRPNtmIcWqHdssj6m9hmm3XHap7zAAmOp/VtO8uEJ1QQnuhvRoYqGh+t69OOT7+qSHUIlJpuj5BeyBF66CTOR+jNb01AMR8yXK0IArSxeqW4wxtdf0LnIKPYE5htUVf2GwZ/uB6VAijHk0N5en0CwB9lsMZ4AjYTRXYuWjvvYkXHsRmHEWmaBThisW50xkYLRT0jQGYx2Vd7XGGNhv8NYajws2h8uqtTOZBuFS+9mEwlaPimisoDKNdtfIwLTuSixfNIxsJtNukOvwusCq/UdIezCGodovMPfuPQkQZiBjEBlsQGAOVZgWyPiACdwR3vOVUsjMl7pAFVhzoVajprCRARu2mNfQ2IIorGxyHCozWS/C+glrJU1jMPfnG1g1Sg5ceMNr7ZCB0pgDQeXF8tHxL1Ya5Eqp+/fHxd8j2ILpzzhnhvR8y5CxLOsnn3cjMJb1k+zkYebYFdkxS445MNbuLnvf6HLlrEJvx0ukuyhG2/gV3sEK32R5ol2bpzqjYPO6IGR0IoahOsAYXLE1o0+ZH+hKqfv3748/Z8/GAxum/32JLbJQkAlJ8Dpw0G63j5ACmvXaR0fqu2WAzFG3W+t229usi8l01jqCxk63293JsJYm62xut7vdWq27c8RK7x77CnnZHWjQx40eK+rTcETlZtjwcGwGCeOL1TFwZrQnFwyqCNjTu+7fT40n+LO7yjB9dxVhUSlznmkgStXLZpkLHRKX6w1GFZSBRuyoB803PsuS6WDWi4bAEDIqNkiYOR9hBjCGAYPO9CM7DxemOSonjkTi/UqnecKrWvDdcrpc6GyJ5NgT6NkH1UI1rTXI7bS71QFv28DBXLcAWy7Pc93CNpVLocN8MRgJOFJ0wvDnvTFn4n9D6AX8iSgzFJgzmi9yndE66fS0i4SxGuHTvTDzjY+MxCY8ePBhmvVjP2FOYAySZlykeei5f1rSPOlcrhQwDoyoLc9jbSqTwufmyOfzziRGRmKxiYl7E8/A6UNgRutg8SVfUpyJIfNJM8aEx+2jI2oYe0+i0C0G0H+bn8mLp9jNJGZwAwfexV7xKQ/hcZpPByFDYBRnggfwb4TMCdNAzm4fw5XSNAQjur6hJkcJ+k5+ZuYQt5EPTE/Enzx59+5ZLBaLTeDK9LB2DD2migEznhB/dqrjwg0VmfNEpVBXsrw2zZmM1Z6WFVoMMAvM2hQrFg71v4iZSDyJj6CzxcbH2dQhzwgXJc0DKGxNIzKCMR95cuLrRqPx/fZ5ZtPY0Ka+IY1YDmFMiPUdJ593HKcoHY0ZA+nq6Ojo+/f7+/uE0Dhagj25lvrY09+J/t0n+qfK5o79o+GaRXjcG1m/7jj5ouMUD71nahJI8evPn19FkMbHRz94ny0QMpwzH5kxgCMg4bEksmGyWBWzIsIsKjCq9euEkR8k/JNTnpXlE6oGLsz5pO0swKgmiFSsg/QjZmWYvkGh6c4v55GD/y87LzCK6T4GsAAwPTU1NTUtHzT5e7L/BVqqUU6xqGRvAAAAAElFTkSuQmCC" alt="Provin Property" width="112" height="48"><small>Buyer's agent +<br>mortgage broker</small></a>
+  <a class="ph" href="tel:+61405199440">0405 199 440</a>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+  <h1>What rate makes your property pay for itself?</h1>
+  <p>Every investment property has a break-even interest rate. Below it, the rent pays all the interest. Above it, you pay the rest yourself. Put in your rent, costs, loan and rate to find yours.</p>
+  <p class="src">The example uses $650 a week rent, $7,500 of yearly costs and a $540,000 loan at 7.4%. Change any number to your own.</p>
+</div></section>
+
+<main class="band main"><div class="wrap grid">
+<form id="f" autocomplete="off">
+  <div class="q"><h2><span>1</span>Your rent</h2>
+    <div class="row">
+      <div class="f"><label for="rent">Rent per week</label><div class="inp"><span>$</span><input id="rent" type="number" inputmode="numeric" min="0" step="10" value="650"><span>/ week</span></div></div>
+      <div class="f"><label for="empty">Weeks empty each year</label><div class="inp"><input id="empty" type="number" inputmode="numeric" min="0" max="52" step="1" value="0"><span>weeks</span></div></div>
+    </div>
+    <p class="note" id="rentYr"></p>
+  </div>
+
+  <div class="q"><h2><span>2</span>Your yearly costs</h2>
+    <p class="hint">Tick what you pay. Change any amount to match your bills. Leave out loan repayments, we count those next.</p>
+    <div id="costs"></div>
+    <p class="tot"><span>Total costs a year</span><strong id="costTot">$0</strong></p>
+  </div>
+
+  <div class="q"><h2><span>3</span>Your loan</h2>
+    <div class="row"><div class="f"><label for="loan">Loan on this property</label><div class="inp"><span>$</span><input id="loan" type="number" inputmode="numeric" min="0" step="5000" value="540000"></div></div></div>
+  </div>
+
+  <div class="q"><h2><span>4</span>Your interest rate</h2>
+    <div class="row"><div class="f"><label for="rate">Rate you pay now</label><div class="inp"><input id="rate" type="number" inputmode="decimal" min="0" max="30" step="0.01" value="7.4"><span>%</span></div></div></div>
+    <p class="note">Use the rate on your loan today, not the comparison rate.</p>
+  </div>
+  <button type="button" class="ghost" id="startAgain">Start again with the example numbers</button>
+</form>
+
+<aside class="res" aria-live="polite">
+  <div class="hd">
+    <div class="lab" id="bigLab">Your break-even rate</div>
+    <div class="big" id="big">0%</div>
+    <p class="say" id="say"></p>
+  </div>
+  <div class="meter"><i id="bar"></i></div>
+  <div class="mlab"><span id="pct">Rent covers 0% of your interest</span><span>All of it</span></div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Money left each year after interest, at different interest rates"></svg></div>
+  <div class="key"><span><b style="background:color-mix(in srgb,var(--green) 35%,transparent)"></b>Rent covers the interest</span><span><b style="background:var(--bad-bg);outline:1px solid color-mix(in srgb,var(--bad) 30%,transparent)"></b>You top up</span></div>
+  <div class="stats">
+    <div><small>Rent per year</small><strong id="sYr">$0</strong></div>
+    <div><small>Costs per year</small><strong id="sCost">$0</strong></div>
+    <div><small>Left to pay interest</small><strong id="sLeft">$0</strong></div>
+    <div><small>Interest at your rate</small><strong id="sInt">$0</strong></div>
+    <div><small id="lY">You top up per year</small><strong id="sY">$0</strong></div>
+    <div><small id="lW">You top up per week</small><strong id="sW">$0</strong></div>
+  </div>
+  <div class="sums"><h3>The sums</h3><p id="s1"></p><p id="s2"></p><p id="s3"></p></div>
+  <p class="prop" id="prop"></p>
+  <div class="acts">
+    <a class="btn" href="https://bookings.cloud.microsoft/bookwithme/user/25d4fdf523f84acbbdea01997a92d8fc@provin.com.au/meetingtype/7nVJj-foQEi3BJTcq2b8aQ2?anonymous&amp;ismsaljsauthenabled&amp;ep=mcard">Book a free 15-minute call</a>
+  </div>
+</aside>
+</div></main>
+
+<section class="band how"><div class="wrap cols">
+  <div>
+    <h2>How we work it out</h2>
+    <ul>
+      <li>Yearly rent is your weekly rent times the weeks it's rented. That's 52 weeks, less any empty weeks.</li>
+      <li>We take off the costs you ticked. What's left is the money the rent has to pay interest.</li>
+      <li>Break-even rate = money left for interest ÷ loan amount.</li>
+      <li>At that rate, the rent pays every cost and all the interest. You put in nothing, and you get nothing back.</li>
+      <li>We only count interest. If you pay principal and interest, your repayments are bigger. The principal part pays down your loan, so that money isn't lost.</li>
+      <li>These numbers are before tax. We don't count tax deductions, depreciation, or rent going up over time.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What moves your break-even</h2>
+    <table><thead><tr><th>Change</th><th>Break-even</th><th>Each year after interest</th></tr></thead>
+    <tbody id="tb"></tbody></table>
+    <p style="font-size:14px;color:var(--muted);margin-top:8px">Each change is tried on its own, starting from your numbers.</p>
+    <p style="font-size:14px;color:var(--muted);margin-top:18px"><strong>General information only.</strong> This is an estimate to help you think things through. It is not financial, tax or credit advice and doesn't look at your own situation. Talk to a licensed adviser before you decide anything. Real rents, costs, empty weeks and rates will be different.</p>
+  </div>
+</div></section>
+
+<section class="band book"><div class="wrap">
+  <div><h2>Is your rate a long way above break-even?</h2>
+  <p>Enrico can check if a better loan brings your rate down, or help you find a property where the rent does more of the work. Finance and buying, under one roof.</p></div>
+  <div><a class="btn" href="https://bookings.cloud.microsoft/bookwithme/user/25d4fdf523f84acbbdea01997a92d8fc@provin.com.au/meetingtype/7nVJj-foQEi3BJTcq2b8aQ2?anonymous&amp;ismsaljsauthenabled&amp;ep=mcard">Book a 15-minute Clarity Call</a><small>No cost, no pressure · General information only</small></div>
+</div></section>
+
+<footer class="band" style="padding-block:24px"><div class="wrap">
+  <span>© 2026 Provin Property · <a href="https://provin.com.au">provin.com.au</a></span>
+  <span>Call 0405 199 440 · <a href="http://wa.me/61405199440">WhatsApp</a></span>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COSTS=[["pm","Agent fees (property manager)",2400,1],["council","Council rates",1900,1],["water","Water rates",800,1],["ins","Landlord and building insurance",1600,1],["fix","Repairs and upkeep",800,1],["strata","Strata (body corporate)",3000,0],["land","Land tax",1500,0]];
+const KEY="provin-breakeven-v1";
+const fmt=n=>(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-AU");
+const short=n=>{const a=Math.abs(n),s=n<0?"-":"";return a>=1e6?s+"$"+(a/1e6).toFixed(a>=1e7?0:1)+"m":a>=1e3?s+"$"+Math.round(a/1e3)+"k":s+"$"+Math.round(a)};
+const pc=n=>(+n.toFixed(2))+"%";
+const num=(id,lo,hi)=>{let v=parseFloat($(id).value);if(!isFinite(v))v=0;return Math.min(hi,Math.max(lo,v))};
+
+$("costs").innerHTML=COSTS.map(([k,t,v,on])=>`<div class="ex${on?"":" off"}" id="x-${k}"><label><input type="checkbox" id="xc-${k}"${on?" checked":""}>${t}</label><div class="inp"><span>$</span><input id="xv-${k}" type="number" inputmode="numeric" min="0" step="100" value="${v}" aria-label="${t} per year"></div></div>`).join("");
+
+function model(wk,empty,costs,loan,rate){
+  const yr=wk*Math.max(0,52-empty),left=yr-costs,be=loan>0?Math.max(0,left/loan*100):NaN,int=loan*rate/100;
+  return{yr,left,be,int,net:left-int};
+}
+
+function calc(){
+  const wk=num("rent",0,1e5),empty=Math.round(num("empty",0,52)),loan=num("loan",0,1e9),rate=num("rate",0,30),wks=52-empty;
+  let costs=0;for(const[k]of COSTS){const on=$("xc-"+k).checked;$("x-"+k).classList.toggle("off",!on);if(on)costs+=num("xv-"+k,0,1e7)}
+  const m=model(wk,empty,costs,loan,rate),gap=rate-m.be,ok=loan>0&&m.left>0;
+  $("rentYr").textContent=`That's ${fmt(m.yr)} a year`+(empty?`, after ${empty} ${empty==1?"week":"weeks"} empty.`:".");
+  $("costTot").textContent=fmt(costs);
+
+  // headline
+  const big=$("big");let lab="Your break-even rate",say,cls="big";
+  if(!(loan>0)){big.textContent="–";say="Put in your loan amount to see your break-even rate."}
+  else if(m.left<=0){big.textContent="0%";cls="big gap";lab="No break-even rate";say="Your costs are more than the rent. You top up even with no interest at all."}
+  else{big.textContent=pc(m.be);
+    if(Math.abs(gap)<.005){cls="big ok";say=`Your rate is ${pc(rate)}. That's right on break-even, so the rent just covers the interest.`}
+    else if(gap>0){cls="big gap";say=`Your rate is ${pc(rate)}. That's ${pc(gap)} above break-even, so you top up about ${fmt(-m.net/52)} a week.`}
+    else{cls="big ok";say=`Your rate is ${pc(rate)}. That's ${pc(-gap)} below break-even, so the rent pays all the interest with about ${fmt(m.net)} a year to spare.`}}
+  big.className=cls;$("bigLab").textContent=lab;$("say").textContent=say;
+
+  const cover=m.int>0?Math.max(0,m.left)/m.int:1;
+  $("bar").style.width=Math.min(100,cover*100)+"%";
+  $("pct").textContent=`Rent covers ${Math.round(Math.min(cover,9.99)*100)}% of your interest`;
+
+  // stats
+  $("sYr").textContent=fmt(m.yr);$("sCost").textContent=fmt(costs);$("sLeft").textContent=fmt(m.left);$("sInt").textContent=fmt(m.int);
+  const top=m.net<0;
+  $("lY").textContent=top?"You top up per year":"Spare per year";$("lW").textContent=top?"You top up per week":"Spare per week";
+  for(const[id,v]of[["sY",Math.abs(m.net)],["sW",Math.abs(m.net)/52]]){$(id).textContent=fmt(v);$(id).className=top?"neg":"pos"}
+
+  // the sums
+  $("s1").innerHTML=`Rent ${fmt(m.yr)} − costs ${fmt(costs)} = <b>${fmt(m.left)}</b> left to pay interest`;
+  $("s2").innerHTML=loan>0?`${fmt(Math.max(0,m.left))} ÷ ${fmt(loan)} loan = <b>${pc(m.be)}</b> break-even rate`:"Add your loan to finish the sums.";
+  $("s3").innerHTML=!ok?"":gap>=0?`Your rate ${pc(rate)} − ${pc(m.be)} = <b>${pc(gap)} above</b> break-even`:`${pc(m.be)} − your rate ${pc(rate)} = <b>${pc(-gap)} below</b> break-even`;
+
+  // what would fix it
+  const needWk=wks?Math.ceil((m.int+costs)/wks):null;
+  let p="";
+  if(ok&&gap>=.005){const needLoan=Math.floor(m.left/(rate/100)/1000)*1000;
+    p=(needWk?`To break even at ${pc(rate)}, rent would need to be about <strong>${fmt(needWk)} a week</strong>. Or `:"Or ")+`your loan would need to come down to about <strong>${fmt(needLoan)}</strong>.`}
+  else if(ok&&gap<=-.005)p=`Rates could rise <strong>${pc(-gap)}</strong> before the rent stops paying all the interest. That's your buffer.`;
+  else if(ok)p="You have no buffer. Any rate rise means you start topping up.";
+  else if(loan>0&&needWk)p=`To cover costs and interest at ${pc(rate)}, rent would need to be about <strong>${fmt(needWk)} a week</strong>.`;
+  $("prop").innerHTML=p;
+
+  // what moves it
+  const rows=[["Your numbers now",m],["Rent $50 a week more",model(wk+50,empty,costs,loan,rate)],["Costs $1,000 a year less",model(wk,empty,Math.max(0,costs-1000),loan,rate)],["Loan $50,000 smaller",model(wk,empty,costs,Math.max(0,loan-50000),rate)],["Your rate 1% lower",model(wk,empty,costs,loan,Math.max(0,rate-1))]];
+  $("tb").innerHTML=rows.map(([t,r],i)=>`<tr${i?"":' class="now"'}><td>${t}</td><td>${isFinite(r.be)?pc(r.be):"–"}</td><td class="${r.net<0?"neg":"pos"}">${r.net<0?"−":"+"}${fmt(Math.abs(r.net))}</td></tr>`).join("");
+
+  draw({left:m.left,loan,rate,be:m.be});save();
+}
+
+const svg=$("chart");let last={};
+const niceStep=s=>{const p=10**Math.floor(Math.log10(s)),k=s/p;return(k<=1?1:k<=2?2:k<=5?5:10)*p};
+function draw(d){
+  if(d)last=d;const{left,loan,rate,be}=last;if(left===undefined)return;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const narrow=W<420,L=narrow?48:60,R=16,T=18,B=30;
+  let xMax=Math.max(10,Math.ceil(rate+2));if(isFinite(be)&&be>xMax-1)xMax=Math.ceil(be+2);xMax=Math.min(xMax,30);
+  const f=r=>left-loan*r/100;
+  const hi=Math.max(left,f(0),0),lo=Math.min(f(xMax),left,0),span=(hi-lo)||1,yt=hi+span*.1,yb=lo-span*.1;
+  const x=r=>L+r/xMax*(W-L-R),y=v=>T+(yt-v)/(yt-yb)*(H-T-B);
+  const pts=a=>a.map(([r,v])=>x(r).toFixed(1)+","+y(v).toFixed(1)).join(" ");
+  const halo='stroke="var(--card)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"';
+  let s="";
+  const st=niceStep(span/4);
+  for(let v=Math.ceil(yb/st)*st;v<=yt;v+=st){const yy=y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--muted)">${short(Math.abs(v)<st/2?0:v)}</text>`}
+  const xs=xMax>15?5:narrow?2:1;
+  for(let r=0;r<=xMax;r+=xs)s+=`<text x="${x(r)}" y="${H-9}" text-anchor="middle" font-size="12" fill="var(--muted)">${r}%</text>`;
+  // where the line crosses zero
+  const c=loan>0&&left>0?Math.min(be,xMax):left>0?xMax:0;
+  if(c>0)s+=`<polygon points="${pts([[0,0],[0,left],[c,f(c)],[c,0]])}" fill="var(--green)" opacity=".28"/>`;
+  if(c<xMax)s+=`<polygon points="${pts([[c,0],[c,f(c)],[xMax,f(xMax)],[xMax,0]])}" fill="var(--bad-bg)"/>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1.5"/>`;
+  s+=`<polyline points="${pts([[0,left],[xMax,f(xMax)]])}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const net=f(rate),yr=y(net),xr=x(rate);
+  if(loan>0&&left>0){
+    const xb=x(be),yl=net<0?y(0)-10:y(0)+20,endB=xb>W-150;
+    s+=`<circle cx="${xb}" cy="${y(0)}" r="6" fill="var(--green-ink)" stroke="var(--card)" stroke-width="2"/>`;
+    s+=`<text x="${endB?xb-10:xb+10}" y="${yl}" text-anchor="${endB?"end":"start"}" font-size="13" font-weight="700" fill="var(--green-ink)" ${halo}>Break-even ${pc(be)}</text>`;
+  }
+  const below=net<0,left0=xr<L+130,anc=below?(left0?"start":"end"):(xr>W-150?"end":"start");
+  const tx=anc==="end"?xr-12:xr+12,ty=below?yr+(left0?26:20):yr-26;
+  s+=`<circle cx="${xr}" cy="${yr}" r="6" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/>`;
+  s+=`<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="13" font-weight="700" fill="var(--ink)" ${halo}>You at ${pc(rate)}<tspan x="${tx}" dy="16" font-weight="500" fill="${below?"var(--bad)":"var(--green-ink)"}">${below?"−":"+"}${fmt(Math.abs(net))} a year</tspan></text>`;
+  svg.innerHTML=s;
+}
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+
+const ids=()=>[...document.querySelectorAll("#f input")];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ids().map(i=>[i.id,i.type==="checkbox"?i.checked:i.value])))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;const m=new Map(d);
+  for(const i of ids()){if(!m.has(i.id))continue;if(i.type==="checkbox")i.checked=m.get(i.id);else i.value=m.get(i.id)}}catch(e){}}
+$("startAgain").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}$("f").reset();calc()});
+$("f").addEventListener("input",calc);$("f").addEventListener("change",calc);
+$("f").addEventListener("submit",e=>e.preventDefault());
+load();calc();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
