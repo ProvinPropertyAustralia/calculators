@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home buying calculator</title>
+<meta name="claude:search" content="A Provin Property home loan and deposit calculator. Type in income, share of income for the loan, interest rate, deposit and savings, and see the monthly payment, loan size, home price, cash needed and months to save. Each step shows its sum. Navy header with logo, white page and green figures. Also called a borrowing power or mortgage affordability calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d252d);--ink:light-dark(#2f3a45,#f1f4f6);--soft:light-dark(#5b6772,#b4c0ca);--teal:light-dark(#2f3a45,#a9bccd);--claret:light-dark(#4a8018,#7dc43b);--line:light-dark(#d5dbe0,#3d4a56);--field:light-dark(#fff,#28323c);--on:light-dark(#fff,#1d252d);--err:light-dark(#b3261e,#ffb4ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:clamp(24px,4vw,52px) max(4vw,16px)}
+h1,h2,.big{font-family:Manrope,Inter,Arial,sans-serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;margin:0 0 24px}
+h2{font-size:22px;line-height:1.2;margin:0 0 12px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>header{background:#2f3a45;border-bottom:6px solid #7dc43b}header div{max-width:1120px;margin:auto;padding:14px max(4vw,16px)}header img{display:block;width:140px;height:60px}</style>
+<header><div><img alt="Provin Property" width="280" height="120" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARgAAAB4CAMAAAAe0x1QAAABgFBMVEUYb5sdcY8fW3EacZQfh5eIoVYhkaATZpyXlpuLrTlzoDVwq04PKGltrVEfhZZ0nFne3d4uNDZzdFtyqU99+wO7u8InhpKJuziFrkvw8PB1dZjZ2dXg3+AqczJjCWOSxTh9wUqEuzmKs0t/f/9Vqqqa0VFeaDR8sDqZZaOZzDOKwC7//7Q/vz8aisJ/Pz9+sjp9uT+qVVWZzGb/AP//qv///38AAAD7+/sWh6mLxC4Sea2IuEf///9vtUgZkah6ujoMZ6uPw0uCvTF/vz9+fn4Afn6qqlWFplSFrU/i4uMAVar//wAAqqrs7OxVqlXW1tfb29x//3+Hs0wA//+EqFDn5+eoqKvGxsiEq0+9vb0A/wDh4eKMujGGskx5mFIAAP9/fwCLujYbk516o0+q/1WGsU6ErUy6ubvu7u4MXqaW0TFnZ2mGpFUbipwZaIx8pFGJuTre3uAAf/+IskwWaZYkhJFVVVV9fz3Nzc8XdaV0i1B2pkwGVlYWZ5Achpsye3t3katsAAAAgHRSTlOfIhNenxnn1hIgEKIF3WsYhQUJaQIkK7LM2QkbagQD2//QTAID/wZhCAVeAwT/BI/UAwUBAwIA/P7+/foC/v7+/v79BAICAy6MkAMBA9ADUW8C0QFRrw4wbgkBdlixFAECbP0vA5apJOX7/ggZ7y0RknACcG1MBARK0A9MBE7RCwnrq4UAABi7SURBVHhe7V2JX9tWtrbNTmgolGxN23SfmTdvXw4GCSfCkrzbeMPG1DYTAmSaEBpIyJ786+93zl10ryRjAeG9dOj5tQHbkix9+s53lnuviMEF2wLA7AV/xYVY7EKOKq3Tge/v3MlA9WK/5gLsYoHpFH74bWnp179B+gJO/WLtYoGp/vnGr38AEzQX/vbr0h/ABKzaGVtC+8OVfObCb38AE2JVyKz+AUyowjDCXGpXcuqOH5qFzhTD5VIDcxJhLjEwDsTHR+ecvgrPQmeKKcwlBqZeTyRTqRjEVWBESLrMwDhwNZVMpa6CojN2J8P5cpkZszWeSiZTqREoSs4ohLm0GlOEq6lUKpVMJROSMyLpvdQa48AoelIqmXr/oV5nnFEJs7R0OavrIsQRFkJmlDvTAq+SuF1OYIgwKDH4zyjkg4S5nEWkg4RBTBAaFOA8wJZOmMsJTBFGmRuxf98nAgpzOYEhwii2Hwdnq8D6MNIuo8Zwwkjbj0NdD0mXMyr5CZMaBWehIMpqYb9cvmY4T+48ew4/BghzCYFh5aNi43P1sh6S0H6BBxc71nEBdr7hEySMhsxzKAYJEw6MaZobG6ZiG+vmBVyg3/ALNyJ80fmAqSfGdcIk6mWvD6NoTETGmKZ9wdhwSIYjcypg6nnKa6UV4bmOy1X4EEKYMMaY0PqqUllbW8sJW6u01gHAHH7O5zATZiq53Ob6cGROBYzfsN+gJTEfIERhQsXXhOZi0EprewAIzwWZbW6U6FtfDkXmFMA4EI/F5upeA7MII6J6ZDYaqjBLS/8UDNfhwCwuLuYmh57z2c371g0Y4rSnAeb41b8kY0qbTvQbhO1/6H8NvqSX7DTARLmbZ7V1aAmWrg2DPzowRRhJJpPJEdnafUvlo+JKo1BMw5FeDfBwHZjtYEKOneOtZrPZzDWbjOKc5xfkTSZUxHfkPhowfeftq2RyOZl8JzjzlvoNCjDXwUnD30KBCUQlCcyauP17axKb1gUhY14EY4rwDAmTTC4/YT0X1m/QCONAAfzlwIAETwKzyTMZAJjnJFosPbqg0ORpzPqw6BfVlZx6YpkBkxyPE2ewfNSSu+sIWDXMl0JqJQ8YwWnbBBmp1mDjrDpyopnmOgXDUmvoHK+owBQhllwmaJaTsYQTQpj3QP3eshixViykJAgCgynM5EOmAaVhCnAOa609rcwNP35EYN7Ck2UUGGY4TsKqAUmZZOoq6/cWytM3/DITiTGIDHzOxfHa8DM/m3EPGu6qEYHJI2EELskYFKl8VDXmvcMHCLZg6o4PmajArJsinFaCvhS4FhSnM6BDmha+n/pJNGDy8G6ZORJZDBwijBqTRmSC4wYEOCowJkxyxmCa8d9UZDKxoWvxCilTaqd6kfaGuYEWCPb0tknvsxpSIGNu0AvCSfzgFWY0YJy5V0kFmSeQryfeixY42X6CEwYA0vCLTpnowBxzkdHTDN8N5mA9mpx8xK7If//PQCSUfpib/JJ5NEA0YDBUK7jEwHFgBHERA0qoMMrAtT+bCen5hokvGs9lcmCuV7DI3Hx6jCdayZVKt5otOmcTYO72JmWED0vNzRaHhpWlaC0dKNO8xt6v4Db4czN3G49Ce6ytbW5u4KsWHbLUXGM1SRTG1J0EEUb4UhyK9a+JMFJ7x6+rwEAaVAEOGz4JBcaEOQ+YOU6eSRNavOCkKG7C5KaSJi8uNisElpLW7mkkksnL53AbnjJfJUbKc6iYcE2padcwv4wCDBYDfsJgv0Hicp8NQZYfiMKssDX13cmjBAOAERrzFZiCPNe8PB5vuQmVW/6yvLmOlyL3WPxcdSYb1vn22GzYZL9T9iRfrXlfQYb7RwDGqWOolnxZfgd5LB/Z0KNQGHCgA0D/o1U1AY7qSmpUkvd5/bbEoYXysiZfljinFhdvoZOZ8FJ8pOa1ptjjc1QjHRheOq3JEopbBcwIwFCo9oCZeFvH4Woy0XXAkdkOfLFzIIt5F74/cVxpAGPEVePN5QWCvNpFeldskWtNwvw1idKGaSuUUWtnSaQ9jDs6MDw70DyTEkw7AjB5eIKwSGRGoOhAjBRGYIOjbGV4s2J99rqzxTmjCnBExtimzb2kiTdXVE50ps1c7lZTqQJf8q9Z5xeFn3mUKVGQYYFeXD3bggNDzvaDV1MuLuZa6/a69NJKBFc6BKa8HJzxD05eEIYBg0P5Dtjw2crKypVvysKb0l5tEA0Y00t8KzowmyIzMR9xHNYolTHN21JAsCdnzoh77yWI0iVf9hVgSHxt2BC+09xjMAqNyw0HhuV2EhckDJWP0lIYkopImJWVlW+vyNZL4X+mRGg6CZicGCcAkG6i3dzF0h7Ly0zYEKLg1VLSt9g+QizkBqZArnSsyq0PmCb/htuiJmkOBaYvQjUnzKt4XSMMVgWMMFcQmJVvv5DIbIGYt3kSMLIfAxUZMVumcnMX9+C27O3zTSoyHpumiDl7iMyxoAxLedCTuAzxUM9dyQfMI7G1yRWtNBSYPMvtJGNGsBpQCcNqyjJsEy4rKytvwOXuLWqDE/OYUm7z6dPNzZzSwqNOtZQDpIKQC8H0Pa9jK10FI7yklNxLSO9DClTyoDyPEaB+KWEUcjwMGKceV2BZTi7H4W3foQkxUnzfO32owpVvBTLbUPYJ8EmMCVhJ5LcigEh2yJZtSUltTZNTggCUIsS73XIXFqcGAfNnCcw10fcYEq5FqBaeRArDqgGJzFUoVj3C3F35bBq80PTbgIVcetBR7HM+SiCvAZnATOYwHomUhJdkxaOMQILHNpbZmL7MN8iYvWjAYBtGdaTleP+wnniv4TIer/fLXGFWVlbu3rWuTIvQ1HF/uPHrya6kWXNtXYwr6SkH1ws1oRfx2mM//Bd4KlNCgKX08lxYAkOv5aeLmAMxRYrImDzENGBiQcKMX4XiFhwIP1q5i8h4Atx5fCd01qbHmGazWSqVms3c05fqSKQE5qmiMbyPpdbeMk8pUbXpZYAYsSWBNnhrYQBjTguMHqpRYfpOgDDX630XvlCBuWt5oQlrgzsntTZVvQBzQw6DKYWMJ75qTPEncCXWr5Qqw+I3C2MCST8wQsxPCUz/MPHKR5g8H11SFcbpdA4wuWN2F231C3jBT7wKU0djiljK6+HOX9pgqZq/sRYKjKqzIa6kCdFiC24Lz2iZLEUc4EoP56UrRdKYPDxTcVlejkO+DqzfIGLS/nVwXvgIc/fu6uq0DE1CiHWTrqQxRo02gh5e3ROS3yniyxXZ66gjTZjvSbEe5Eoyj4kEjC9UL7OOJg1HesCMQrHTmfUR5u7dpe+80LQVtuhaBSa04RbKGNESVsa3TfMrpt/CXf4qePVwUpQIcgh/ADAPTweMT3mJMA7ENGCQMC6rBhRPImR61ULQg6R5wAwYyggFRiS2XubrJXiiPDJNoRwVk1UIIQWEnuCdDhhHD9VEGL0aoJngOProEYZJDCHz24mzhbyx6+jAeDt5YckrCeScF6V8YtKL/S1fwNfD9emAOdRDNRKmeKj0G8iea9WA0F7S36Wjk+ZqSmAefhPZlZSuw54YXpHHUbES43aMOlQ+CmC4fJ8DGF+oXk7GzCBh3tt1rAY8T/IYs3ryZE0PGOHfAXXm2ZzedOKxDMthNvAh+lhKn1dShlWUHmG0bp6S4J2KMU5iQgtJWA1ggaBJ73Mo2h1ZPuqMWV1ampKhKWCy9hsMDE9aNGDMSdGY4g0U0WdYg796+iVVhgijzBCQkHGNEWp0CvH1h+rkqw++fkMymRpP9EGpBnzArC6tTg0I1opmnoox6kSOXKVSeSq6DFr72yuq0NQJAn5gRK0UHRjHSdwLEAYH9n3lo7PV6SnSq7rS6urq0o35QaHJY4wo+QOuJBspajhfh71Ah5ba+upGXi6zuLg4qXw0AJhTuFIgVL+K9x1IaLgk2boBVWF8wKwODk3eTJUBc+5CwjXZOthqM5icJTDVUBlL0LikN3m81magH3NrJrzt4EAoYUKSO9AJI8UXCYMyM2jhiezdPxwITChjaGxtL6ewho+3aWaa63xo5SEOHyjZk1pU2LDBtpKsNWGPvVOyw4EJEAbLx76cOsQMxwbUasAvMSgyA0OTCZXNtbVKpcVFNMTWW3utVqsVmEJErtFay+WazdxXFdw/OGXPBBqWfVkRLU4RrjfwkNfEQb/EV63WNe/bJ9k7rXBg/KGaQlJINXAIHVtTGB9jlhCZKdnq/GjmExTtCQESAv8vp7RQxvhDNSZ3Tv3tRKAa4GMDoXkMeRLagNC0jpMzzBPWD4SU3EpEFssQBk3XHbC37+2Qqp7sh1BgAlU1b1D5y8dDOTYQrJVIZBgwN+YXxFjT78hCGDNT9+V2jDBf64RJ0mDSts+TlMxXAvPrbx/fmS7eQoAJKG8yFtKgGv+x7k/uAuorRq+n4KRC+9O0IDBO3xeqQ/sNOFPIBqURo3cdVFfCyCSGmn4/FgQGCaNnvSH9BorVvmpAYwxPY8SU+YjrlT4hCwCTh3f37unAxCF/6KsGsDlTDxJGlxjpSv8QS/+cuYllDRjWoHrizdkkGwHna6XV62/g6Yz5R1h3nYeRe2hKBTnCCKMjMwJFMY4/MI1RGBPW9nXdtDD3olf8nd58rjTjJCZ8uLwCR58XTnYdPsD8ZysDo7WSx0RaXtz51OTZB0weYkQYjzGsGvATJvUcPvjrx8HhOlRjeo1Gu93OorUbjwEGtm4+qtlREwcdGKcfZ7h4wLxK9PP9uLKQgAyBMX0dh5AicnBUcqFhGJYww6i1vxm2GO/85p7iscI6MJIwHjDPMLnzE4bSGBTfExPfk6ISAcPNshCjbu//IA18NIvcjGIaMHkQhPGQSQT7DWijUNcG2oYkeIE8pgwZwzCsbuPNm0Z7BxGyageF8FHLj2Xz2W7NyEZMNjVgnDlSXtWXnqHCPPOFJGzGJDDz1frgp9IYDkyWXfR2DZHZHbq66jxWgJ5hGdZZgBGhWgUm3s/3304EgcFEBsrBTEYOuHlFZGhJUGWMyb4Yc90XU9Ajr9pWZKZjeyG8Y9t2WIHe2Qq8XbDD5LVg2wQMfuPpGdPnoVoFJoajsjgLT+/2osXrDvxzQH8FMMNKAgEMy3D+AlnUmTakC265agMUvOhdSC8QUaovREAppN3qFoBN21TFvDacl55mm/AfYD+gDdnBXJeA2Um77oMClNEkAatu2Z9KKa7kKa8XlmhCzEQYMLR8oFP+We+FDwImkKXowLgFlGKLw0SRezYzRp053LM3lhnDqSQKBjgrH+YPHr+mX5ghxXqZzEFf39IG6G2PzQJ8Q8BEdEcPGC9Ue8DwfgPOCg+QBkfbwPYlM9KToroSY0wVttlJF2azu90rPZjP1gwjC2Ww4XW7i25W67ZfEzI2ZHZ2u7s92N5BZeo2RDArwzzfNNvDLW0YYxv2soZhZL/o7tJxstlsNzO7u7vbbfOlDza0uzvdtp4ueMDohGFh6UnfqR8jYZQp88JS+46DMqML8ABXGsKYsgAGGpZhGa8f19CzdiBtQ6NmUb5jWFaNZsq+gAa+nG0bFgUzI8s4U4ZMjeVFhmW8gSqkoY0vehk6WBadlXawLKv9Gn8YYunDi5v4nl63SGDUUC0oE4O80hf3ywxfi6NOAjmrK6ULDTz5BpAkGxyMNhyQ9hjGbpbuttGGMo9nxi7hQv8TMjaM4ataFrlmGA0o81SpcZOQbQhgcI+21DRyVkqpfGmUBEYN1QKYJ/23jjLnISDA9NTRtBaaokYlm0elwkKnU3DT0MVL3ObAGJZR292tNQDa+PZOjyI6/tqAMtsTmdLIfE9eZmTALRTGcIPsNwCPssiZsU6abYgH63Zrmcz3bcqWGo1GYxvG6Pd5jHUu7ISEcQGMFqo5MjE4VJaeBCNT6v0HXDqr9qs0XJTMN+BKAhju5nTOu5CmEzasWgad45idfhfghevCa3YpBSbbiAYaRbMuVF38zepCIT0FjxgpDmCWHayBSyddgH9l9GKitstwdqHAvjPjm4DAgdFDNWcMn0GlrLDwGXOmTnVahqbI4suB2e31er2DDKa+lpERN7n2GrZcl0QCeVRAwh+wFw0Yg8fsAsdcO12dJcfpAb1pNNLTrjtWRgZIlGs9gGoVwE3Tfjuu67oF5j5WF8rck2760x8OjF95UXxjrN+gLj0JIEOr0LdAzto8JTCyWsIbuw02CgVd9AHe1i1AeaixqGMXBB5wQNtUEa40E6EGqTYBhCZ+pxyyzf9aT0EASuwtHN9kOxQY13zSK9ZEOn3WhlGNdzRPwiWZ2o87DgqfQObUwMj6eqcHVU958KILzHtkqmrXDMO6OSMv0BNOq818ykD9aDQaGJ6NMSZYVpsOhofjyBIwLxhl2jBG3+KXXgFMGGFe2XVPYdCCyS9NwsMHF8igrWuMEJmQUQIuoUbtZq1Wq3VxKjCFFlYo0EXbLIaLrG+ByYLNvIa/LfNE9qFqGQEMD8NMS6wdrnedecS5ZrP+R7BQIFfKQ+LvAcKMwIx/xnyIUZrnIeMBgxkeDl2zx6QMFt/5459prrSLDuMDhlDa4RdWZZFrDETNg+CdAIxkTDgwXMAyDNJM4AwJmMOvJ+75kZmgFVvaxPBQYPbZU58fsHTmlIyxsjCNNY6bZhVjGDAeYwgYG4QOKcC0OWNmt7cz+F9mO5OZNYXGCFfSGMMJlEWYrZqsw6QhMBiq/bhggyoCYZL74qnPaULmbMBI04Dh5XBXFENfYg5cgwWVMS86IjMkjSHNFsYP5jGGRSXBDRJdw+hhrh2QXtIYaoD/3YfMRLz+FhJDCYMywx8uT4leZGD0ItJ3LZwkW4wjrwuYhtkFzEqsLPyFA0OayqNShkUiqw3TVaqby2kss3hU0sR3RzTN+MeUEfeCbdUYEiYWRhicozkcmFQqNf4BIxOe5JVvfRoje75DaiUPGFVvuQy8oeDN85gMTwIRPNtmIcWqHdssj6m9hmm3XHap7zAAmOp/VtO8uEJ1QQnuhvRoYqGh+t69OOT7+qSHUIlJpuj5BeyBF66CTOR+jNb01AMR8yXK0IArSxeqW4wxtdf0LnIKPYE5htUVf2GwZ/uB6VAijHk0N5en0CwB9lsMZ4AjYTRXYuWjvvYkXHsRmHEWmaBThisW50xkYLRT0jQGYx2Vd7XGGNhv8NYajws2h8uqtTOZBuFS+9mEwlaPimisoDKNdtfIwLTuSixfNIxsJtNukOvwusCq/UdIezCGodovMPfuPQkQZiBjEBlsQGAOVZgWyPiACdwR3vOVUsjMl7pAFVhzoVajprCRARu2mNfQ2IIorGxyHCozWS/C+glrJU1jMPfnG1g1Sg5ceMNr7ZCB0pgDQeXF8tHxL1Ya5Eqp+/fHxd8j2ILpzzhnhvR8y5CxLOsnn3cjMJb1k+zkYebYFdkxS445MNbuLnvf6HLlrEJvx0ukuyhG2/gV3sEK32R5ol2bpzqjYPO6IGR0IoahOsAYXLE1o0+ZH+hKqfv3748/Z8/GAxum/32JLbJQkAlJ8Dpw0G63j5ACmvXaR0fqu2WAzFG3W+t229usi8l01jqCxk63293JsJYm62xut7vdWq27c8RK7x77CnnZHWjQx40eK+rTcETlZtjwcGwGCeOL1TFwZrQnFwyqCNjTu+7fT40n+LO7yjB9dxVhUSlznmkgStXLZpkLHRKX6w1GFZSBRuyoB803PsuS6WDWi4bAEDIqNkiYOR9hBjCGAYPO9CM7DxemOSonjkTi/UqnecKrWvDdcrpc6GyJ5NgT6NkH1UI1rTXI7bS71QFv28DBXLcAWy7Pc93CNpVLocN8MRgJOFJ0wvDnvTFn4n9D6AX8iSgzFJgzmi9yndE66fS0i4SxGuHTvTDzjY+MxCY8ePBhmvVjP2FOYAySZlykeei5f1rSPOlcrhQwDoyoLc9jbSqTwufmyOfzziRGRmKxiYl7E8/A6UNgRutg8SVfUpyJIfNJM8aEx+2jI2oYe0+i0C0G0H+bn8mLp9jNJGZwAwfexV7xKQ/hcZpPByFDYBRnggfwb4TMCdNAzm4fw5XSNAQjur6hJkcJ+k5+ZuYQt5EPTE/Enzx59+5ZLBaLTeDK9LB2DD2migEznhB/dqrjwg0VmfNEpVBXsrw2zZmM1Z6WFVoMMAvM2hQrFg71v4iZSDyJj6CzxcbH2dQhzwgXJc0DKGxNIzKCMR95cuLrRqPx/fZ5ZtPY0Ka+IY1YDmFMiPUdJ593HKcoHY0ZA+nq6Ojo+/f7+/uE0Dhagj25lvrY09+J/t0n+qfK5o79o+GaRXjcG1m/7jj5ouMUD71nahJI8evPn19FkMbHRz94ny0QMpwzH5kxgCMg4bEksmGyWBWzIsIsKjCq9euEkR8k/JNTnpXlE6oGLsz5pO0swKgmiFSsg/QjZmWYvkGh6c4v55GD/y87LzCK6T4GsAAwPTU1NTUtHzT5e7L/BVqqUU6xqGRvAAAAAElFTkSuQmCC"></div></header><main>
+<h1>How much home can your income buy?</h1>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,52px)}
+@media(max-width:660px){.top{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:4px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.f small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.b{display:flex;align-items:center;background:var(--field);border:1px solid var(--soft);border-radius:4px;padding:0 10px}
+.b:focus-within{outline:3px solid var(--claret);outline-offset:1px}
+.b input{width:100%;height:44px;border:0;background:none;text-align:right;outline:0;font-weight:600}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--claret);flex:none}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--teal);border-radius:4px;background:none;color:var(--teal);font-weight:600;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+<div class="top"><form id="form" autocomplete="off">
+<div class="f"><label for="income">Household income<small>Per year, before tax</small></label><div class="b">$<input id="income" inputmode="decimal" value="120,000"></div></div>
+<div class="f"><label for="share">Income for the home loan<small>28% is a common guide for a comfortable payment</small></label><div class="b"><input id="share" inputmode="decimal" value="37.5">%</div></div>
+<div class="f"><label for="rate">Interest rate</label><div class="b"><input id="rate" inputmode="decimal" value="6.5">%</div></div>
+<div class="f"><label for="years">Loan length</label><div class="b"><input id="years" inputmode="decimal" value="30">&nbsp;years</div></div>
+<div class="f"><label for="dep">Deposit<small>Share of the home price</small></label><div class="b"><input id="dep" inputmode="decimal" value="5">%</div></div>
+<div class="f"><label for="cost">Other buying costs<small>Legal fees, inspections and so on</small></label><div class="b"><input id="cost" inputmode="decimal" value="1">%</div></div>
+<div class="f"><label for="stamp">Stamp duty and LMI<small>Leave at 0 if you don't pay them</small></label><div class="b">$<input id="stamp" inputmode="decimal" value="0"></div></div>
+<div class="f"><label for="have">Already saved</label><div class="b">$<input id="have" inputmode="decimal" value="0"></div></div>
+<div class="f"><label for="save">Income you save<small>Share of monthly income before tax</small></label><div class="b"><input id="save" inputmode="decimal" value="35">%</div></div>
+<label class="chk f" style="display:flex"><input type="checkbox" id="round" checked><span>Use the short number from the video<small>Rounds to 4 decimals, like .0063</small></span></label>
+<button type="button" class="btn" id="reset">Reset numbers</button>
+</form>
+<style>
+.big{font-size:clamp(44px,8vw,76px);font-weight:800;line-height:1;color:var(--claret);overflow-wrap:anywhere}
+.bar{display:flex;height:64px;margin:18px 0 6px}.bar i{display:block;background:var(--teal)}.bar i+i{background:var(--claret);flex:1}
+.ends{display:flex;justify-content:space-between;gap:16px}.ends span:last-child{text-align:right;color:var(--claret)}.ends span:first-child{color:var(--teal)}.ends b{display:block;font-size:20px}
+dl{margin:24px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-top:1px solid var(--line);padding:11px 0}dt{max-width:62%}dd{margin:0;font-weight:800;font-size:22px;text-align:right}
+#msg{color:var(--err);font-weight:600;margin:0}
+</style>
+<section aria-live="polite"><p id="msg" hidden></p><div id="res">
+<h2>Home price</h2><div class="big" id="price"></div>
+<div class="bar" aria-hidden="true"><i id="bl"></i><i></i></div>
+<div class="ends"><span>Loan<b id="oLoan"></b></span><span>Deposit<b id="oDep"></b></span></div>
+<dl><div><dt>Monthly payment</dt><dd id="oPay"></dd></div>
+<div><dt>Share of income before tax</dt><dd id="oShare"></dd></div>
+<div><dt>Cash still needed to buy</dt><dd id="oCash"></dd></div>
+<div><dt>Time to save it</dt><dd id="oTime"></dd></div>
+<div><dt>Payment if rates were 3% higher<br><small>Lenders usually test you at about this level</small></dt><dd id="oTest"></dd></div></dl>
+</div></section></div>
+<style>
+#work{margin-top:clamp(32px,5vw,56px);border-top:4px solid var(--ink);padding-top:18px}
+ol{padding:0;margin:0 0 18px;list-style:none}li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:12px 0;border-top:1px solid var(--line)}li b{font-size:18px;text-align:right}li span{color:var(--soft);grid-column:1/-1}
+.foot{font-size:14px;color:var(--soft);max-width:72ch;margin-top:28px}
+</style>
+<section id="work"><h2>The sums, step by step</h2><ol id="steps"></ol>
+<p class="foot">General info only, not credit advice. This is rough maths for principal and interest loans, assuming First Home Buyer paying no LMI and no stamp duty. It is not a bank's answer. A lender also looks at your debts, kids and living costs. With a deposit under 20%, you may have to pay lenders mortgage insurance (LMI).</p>
+<p class="foot">Provin Property · Credit Representative (CRN 574150) of Purple Circle Financial Services Pty Ltd (ACL 486112)</p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),ids=['income','share','rate','years','dep','cost','stamp','have','save'],cash=['income','stamp','have'],KEY='home-calc-2';
+const num=i=>{const s=$(i).value.replace(/[$,%\s]/g,'');return s===''?NaN:Number(s)};
+const n0=x=>Math.round(x).toLocaleString('en-AU'),d=x=>'$'+n0(x),p=x=>String(+x.toFixed(1)),dec=x=>String(+x.toFixed(6)).replace(/^0/,'');
+const factor=(r,y)=>{const m=r/1200,n=y*12;return m?m/(1-(1+m)**-n):1/n};
+const time=m=>m<=0?'Ready now':m<1?'Under 1 month':m<24?'About '+Math.round(m)+(Math.round(m)===1?' month':' months'):'About '+p(m/12)+' years';
+const defaults=Object.fromEntries(ids.map(i=>[i,$(i).value]));
+function calc(){
+  const v=Object.fromEntries(ids.map(i=>[i,num(i)]));
+  let err='';
+  if(ids.some(i=>!(v[i]>=0)))err='Fill in every box with a number of 0 or more.';
+  else if(!v.income)err='Type in your yearly income.';
+  else if(!v.share)err='Type in a share of income above 0.';
+  else if(v.years<1||v.years>40)err='Pick a loan length from 1 to 40 years.';
+  else if(v.rate>30)err='Pick an interest rate of 30% or less.';
+  else if(v.dep>95)err='Pick a deposit of 95% or less.';
+  $('msg').textContent=err;$('msg').hidden=!err;$('res').hidden=$('work').hidden=!!err;if(err)return;
+  const mon=v.income/12,ex=factor(v.rate,v.years),f=$('round').checked?+ex.toFixed(4):ex;
+  const pay=mon*v.share/100,loan=pay/f;
+  const price=loan/(1-v.dep/100),depo=price-loan,up=price*(v.dep+v.cost)/100,need=Math.max(0,up+v.stamp-v.have),sv=mon*v.save/100;
+  const m=need===0?0:sv?need/sv:Infinity,t=m===Infinity?'Never at 0%':time(m);
+  $('price').textContent=d(price);$('bl').style.width=100-v.dep+'%';$('oLoan').textContent=d(loan);$('oDep').textContent=d(depo);
+  $('oPay').textContent=d(pay);$('oShare').textContent=dec(v.share)+'%';$('oCash').textContent=d(need);$('oTime').textContent=t;$('oTest').textContent=d(loan*factor(v.rate+3,v.years));
+  const fs=dec(f),S=[['Monthly income before tax',`${n0(v.income)} ÷ 12`,d(mon)]];
+  S.push(['Monthly home loan payment',`${n0(mon)} × ${dec(v.share/100)}`,d(pay)],['Loan size',`${n0(pay)} ÷ ${fs}`,d(loan)]);
+  S.push(['Home price',`${n0(loan)} ÷ ${dec(1-v.dep/100)}`,d(price)]);
+  S.push(['Cash needed',`${n0(price)} × ${dec((v.dep+v.cost)/100)||0}${v.stamp?' + '+n0(v.stamp):''}${v.have?' − '+n0(v.have):''}`,d(need)]);
+  S.push(['Savings each month',`${n0(mon)} × ${dec(v.save/100)}`,d(sv)]);
+  S.push(['Time to save',sv?`${n0(need)} ÷ ${n0(sv)}`:'No savings set',t]);
+  $('steps').innerHTML=S.map(s=>`<li><div>${s[0]}</div><b>${s[2]}</b><span>${s[1]}</span></li>`).join('');
+}
+function store(){try{localStorage.setItem(KEY,JSON.stringify({v:Object.fromEntries(ids.map(i=>[i,$(i).value])),round:$('round').checked}))}catch{}}
+try{let s=JSON.parse(localStorage.getItem(KEY));if(!s){s=JSON.parse(localStorage.getItem('home-calc-1'));if(s)delete s.v.share}if(s){ids.forEach(i=>{if(typeof s.v[i]==='string')$(i).value=s.v[i]});$('round').checked=s.round}}catch{}
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('input',()=>{calc();store()});
+cash.forEach(i=>$(i).addEventListener('blur',()=>{const x=num(i);if(x>=0)$(i).value=x.toLocaleString('en-AU')}));
+$('reset').addEventListener('click',()=>{ids.forEach(i=>$(i).value=defaults[i]);$('round').checked=true;calc();store()});
+calc();
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
